@@ -68,7 +68,7 @@ module Dogapi
         req.set_form_data params
         resp = conn.request(req)
         begin
-          resp_obj = MultiJson.load(resp.body)
+          resp_obj = (defined?(MultiJSON) ? MultiJSON.parse(resp.body) : MultiJson.load(resp.body))
         rescue
           raise 'Invalid JSON Response: ' + resp.body
         end
@@ -159,7 +159,7 @@ module Dogapi
       end
       if send_json
         req.content_type = 'application/json'
-        req.body = MultiJson.dump(body)
+        req.body = (defined?(MultiJSON) ? MultiJSON.generate(body) : MultiJson.dump(body))
       end
       return req
     end
@@ -187,7 +187,7 @@ module Dogapi
         return resp.code, {}
       end
       begin
-        return resp.code, MultiJson.load(resp.body)
+        return resp.code, (defined?(MultiJSON) ? MultiJSON.parse(resp.body) : MultiJson.load(resp.body))
       rescue
         is_json = resp.content_type == 'application/json'
         raise "Response Content-Type is not application/json but is #{resp.content_type}: " + resp.body unless is_json

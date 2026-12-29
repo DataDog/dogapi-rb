@@ -49,7 +49,7 @@ describe Dogapi::Client do
 
       body = Marshal.load(Marshal.dump(EMIT_BODY))
       body['series'][0]['points'] = [body['series'][0]['points'][0]]
-      body = MultiJson.dump(body)
+      body = JSON.generate(body)
 
       expect(WebMock).to have_requested(:post, url).with(
         query: { 'api_key' => api_key },
@@ -65,7 +65,7 @@ describe Dogapi::Client do
       points = Marshal.load(Marshal.dump(POINTS))
       expect(dog.send(:emit_points, METRIC, points)).to eq ['200', {}]
 
-      body = MultiJson.dump(EMIT_BODY)
+      body = JSON.generate(EMIT_BODY)
 
       expect(WebMock).to have_requested(:post, url).with(
         query: { 'api_key' => api_key },
@@ -90,7 +90,7 @@ describe Dogapi::Client do
         dog.emit_points(METRIC, points[1, 1].clone)
       end
 
-      body = MultiJson.dump(BATCH_BODY)
+      body = JSON.generate(BATCH_BODY)
 
       expect(WebMock).to have_requested(:post, url).with(
         query: { 'api_key' => api_key },

@@ -39,7 +39,7 @@ describe Dogapi::Client do
       stub_request(:post, /#{url}/).to_return(body: '{}').then.to_raise(StandardError)
       expect(dog.send(:emit_event, EVENT)).to eq ['200', {}]
 
-      body = MultiJson.dump(EVENT_OPTIONS)
+      body = JSON.generate(EVENT_OPTIONS)
 
       expect(WebMock).to have_requested(:post, url).with(
         query: { 'api_key' => api_key },

@@ -2,6 +2,7 @@
 # This product includes software developed at Datadog (https://www.datadoghq.com/).
 # Copyright 2011-Present Datadog, Inc.
 
+require 'json'
 require 'rspec'
 require 'simplecov'
 require 'webmock/rspec'
@@ -51,7 +52,7 @@ module SpecDog
       stub_request(request, /#{url}|#{old_url}/).to_return(body: '{}').then.to_raise(StandardError)
       expect(dog.send(command, *args)).to eq ['200', {}]
 
-      body = MultiJson.dump(body) if body
+      body = JSON.generate(body) if body
 
       expect(WebMock).to have_requested(request, /#{url}|#{old_url}/).with(
         body: body
@@ -68,7 +69,7 @@ module SpecDog
       stub_request(request, /#{url}|#{old_url}/).to_return(body: '{}').then.to_raise(StandardError)
       expect(dog.send(command, *args, options)).to eq ['200', {}]
 
-      body = MultiJson.dump(body ? (body.merge options) : options)
+      body = JSON.generate(body ? (body.merge options) : options)
 
       expect(WebMock).to have_requested(request, /#{url}|#{old_url}/).with(
         body: body
@@ -98,7 +99,7 @@ module SpecDog
       params.each { |k, v| params[k] = v.join(',') if v.is_a? Array }
       params = params
 
-      body = MultiJson.dump(body) if body
+      body = JSON.generate(body) if body
 
       expect(WebMock).to have_requested(request, url).with(
         query: params,
@@ -130,7 +131,7 @@ module SpecDog
       url = api_v2_url + endpoint
       stub_request(request, /#{url}/).to_return(body: '{}').then.to_raise(StandardError)
       expect(dog2.send(command, *args)).to eq ['200', {}]
-      body = MultiJson.dump(body) if body
+      body = JSON.generate(body) if body
 
       expect(WebMock).to have_requested(request, url).with(
         body: body
@@ -145,7 +146,7 @@ module SpecDog
       options = { 'zzz' => 'aaa' }
       stub_request(request, /#{url}/).to_return(body: '{}').then.to_raise(StandardError)
       expect(dog2.send(command, *args, options)).to eq ['200', {}]
-      body = MultiJson.dump(body ? (body.merge options) : options)
+      body = JSON.generate(body ? (body.merge options) : options)
 
       expect(WebMock).to have_requested(request, url).with(
         body: body
